@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0E2A6B">
+<title>マイページ｜テコンドー富山道場</title>
+<style>
+html,body{margin:0;height:100%;background:#0E2A6B;overflow:hidden}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
+#ld{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:15px/1.8 sans-serif;color:#fff;text-align:center}
+#ld b{font-size:18px}#ld small{color:#AEB9D6}
+.sp{width:34px;height:34px;border:4px solid rgba(255,255,255,.25);border-top-color:#F2C230;border-radius:50%;animation:r 1s linear infinite;margin-bottom:14px}
+@keyframes r{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="ld"><div class="sp"></div><b>マイページを読み込んでいます</b><small>はじめは10秒ほどかかることがあります</small></div>
+<iframe id="app" title="マイページ" allow="clipboard-write"></iframe>
+<script>
+var APP='https://script.google.com/macros/s/AKfycbzmdGbssJpubpDazXBR4_8Rp3Lm1I10o40gG5P1sfXdvD9DQr1zvU7jX5APFyvME3oFxQ/exec';
+var f=document.getElementById('app');
+f.addEventListener('load',function(){document.getElementById('ld').style.display='none';});
+f.src=APP+location.search;
+</script>
+</body>
+</html>
