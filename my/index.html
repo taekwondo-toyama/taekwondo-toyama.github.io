@@ -8,22 +8,60 @@
 <meta name="theme-color" content="#0E2A6B">
 <title>マイページ｜テコンドー富山道場</title>
 <style>
-html,body{margin:0;height:100%;background:#0E2A6B;overflow:hidden}
-iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
-#ld{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:15px/1.8 sans-serif;color:#fff;text-align:center}
-#ld b{font-size:18px}#ld small{color:#AEB9D6}
+html,body{margin:0;height:100%;background:#0E2A6B;overflow:hidden;font-family:sans-serif}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:none}
+.box{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px;box-sizing:border-box;overflow:auto}
+.box b{font-size:19px;line-height:1.6}.box p{color:#C9D2EA;font-size:15px;line-height:1.8;margin:10px 0}
 .sp{width:34px;height:34px;border:4px solid rgba(255,255,255,.25);border-top-color:#F2C230;border-radius:50%;animation:r 1s linear infinite;margin-bottom:14px}
 @keyframes r{to{transform:rotate(360deg)}}
+.pick{width:100%;max-width:420px;margin-top:14px}
+.pick a{display:flex;align-items:center;justify-content:space-between;background:#14295F;border:2px solid #F2C230;border-radius:14px;color:#fff;text-decoration:none;font-size:18px;font-weight:700;padding:16px 18px;margin:10px 0}
+.pick a small{font-size:13px;color:#AEB9D6;font-weight:400}
+.pick .del{background:none;border:0;color:#AEB9D6;font-size:13px;text-decoration:underline;padding:4px;margin:-6px 0 4px auto;display:block}
+.btn{display:inline-block;margin-top:16px;background:#D63A22;color:#fff;text-decoration:none;border-radius:999px;padding:12px 26px;font-size:16px;font-weight:700}
+#sw{position:fixed;top:10px;right:10px;z-index:5;display:none;background:rgba(14,42,107,.85);color:#fff;border:1.5px solid #F2C230;border-radius:999px;padding:7px 13px;font-size:14px;font-weight:700;text-decoration:none}
 </style>
 </head>
 <body>
-<div id="ld"><div class="sp"></div><b>マイページを読み込んでいます</b><small>はじめは10秒ほどかかることがあります</small></div>
+<div class="box" id="ld"><div class="sp"></div><b>マイページを読み込んでいます</b><p>はじめは10秒ほどかかることがあります</p></div>
+<div class="box" id="msg" style="display:none"></div>
 <iframe id="app" title="マイページ" allow="clipboard-write"></iframe>
+<a id="sw" href="./?pick=1" target="_top">👪 切り替え</a>
 <script>
 var APP='https://script.google.com/macros/s/AKfycbzmdGbssJpubpDazXBR4_8Rp3Lm1I10o40gG5P1sfXdvD9DQr1zvU7jX5APFyvME3oFxQ/exec';
-var f=document.getElementById('app');
-f.addEventListener('load',function(){document.getElementById('ld').style.display='none';});
-f.src=APP+location.search;
+var KEY=/^[0-9a-f]{32}$/, SK='tkdMy';
+// この端末で開いたマイページの鍵を覚えておく（端末の中だけ。どこにも送らない）
+function load(){try{var a=JSON.parse(localStorage.getItem(SK)||'[]');return Array.isArray(a)?a.filter(function(x){return x&&KEY.test(x.k);}):[];}catch(e){return [];}}
+function save(a){try{localStorage.setItem(SK,JSON.stringify(a));}catch(e){}}
+function put(k,n,ty){var a=load(),f=null;a.forEach(function(x){if(x.k===k)f=x;});if(!f){f={k:k};a.push(f);}if(n)f.n=String(n).slice(0,60);if(ty)f.ty=ty;f.t=Date.now();save(a);return a;}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var q=new URLSearchParams(location.search), k=q.get('k'), list=load();
+if(k&&KEY.test(k)){
+  list=put(k);
+  var f=document.getElementById('app');
+  f.addEventListener('load',function(){document.getElementById('ld').style.display='none';f.style.display='block';});
+  f.src=APP+'?k='+k;
+  window.addEventListener('message',function(e){
+    if(!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname))return;
+    var d=e.data||{};if(d.t!=='tkd-my'||d.k!==k)return;
+    list=put(d.k,d.n,d.ty);
+    if(list.length>1)document.getElementById('sw').style.display='block';
+  });
+  if(list.length>1)document.getElementById('sw').style.display='block';
+}else{
+  document.getElementById('ld').style.display='none';
+  var m=document.getElementById('msg');m.style.display='flex';
+  list.sort(function(a,b){return (b.t||0)-(a.t||0);});
+  if(list.length===1&&!q.get('pick')){location.replace('./?k='+list[0].k);}
+  else if(list.length){
+    m.innerHTML='<b>だれのマイページを開きますか？</b><div class="pick">'+list.map(function(x,i){
+      return '<a href="./?k='+x.k+'" target="_top">'+esc(x.n||('マイページ '+(i+1)))+'<small>'+(x.ty==='self'?'本人用':x.ty==='family'?'家庭用':'')+' ›</small></a><button class="del" data-k="'+x.k+'">この端末から消す</button>';
+    }).join('')+'</div><p>ほかの人のマイページは、その人のQRコードを読み取ると、ここに増えます。</p>';
+    m.addEventListener('click',function(e){var b=e.target.closest('.del');if(!b)return;if(!confirm('この端末から消しますか？（QRコードを読み取れば、また出せます）'))return;save(load().filter(function(x){return x.k!==b.getAttribute('data-k');}));location.replace('./?pick=1');});
+  }else{
+    m.innerHTML='<b>はじめは、お配りしたQRコードから<br>開いてください</b><p>一度QRコードから開くと、この端末が覚えて、<br>次からは道場生ポータルの「マイページ」ボタンで開けます。</p><a class="btn" href="../" target="_top">道場生ポータルへ</a>';
+  }
+}
 </script>
 </body>
 </html>
