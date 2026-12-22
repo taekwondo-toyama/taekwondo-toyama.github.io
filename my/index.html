@@ -43,7 +43,10 @@ if(k&&KEY.test(k)){
   f.src=APP+'?k='+k;
   window.addEventListener('message',function(e){
     if(!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname))return;
-    var d=e.data||{};if(d.t!=='tkd-my'||d.k!==k)return;
+    var d=e.data||{};if(d.k!==k)return;
+    // 使えない鍵は、この端末から消す（次に開いたとき、行き止まりにならないように）
+    if(d.t==='tkd-my-bad'){list=load().filter(function(x){return x.k!==k;});save(list);document.getElementById('sw').style.display=list.length?'block':'none';return;}
+    if(d.t!=='tkd-my')return;
     list=put(d.k,d.n,d.ty);
     if(list.length>1)document.getElementById('sw').style.display='block';
   });
