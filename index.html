@@ -14,12 +14,16 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
 </head>
 <body>
 <div id="ld">読み込み中…</div>
-<iframe id="app" title="道場生ポータル" allow="clipboard-write"></iframe>
 <script>
 var APP='https://script.google.com/macros/s/AKfycbyyNDHR0SyHH0-e1ve2BJO3pZMVPA_UMG8wxGcJ3pvIVMkJFWWEQB6Cn-ZxWqiZhSFU/exec';
-var f=document.getElementById('app');
+// 枠は毎回ちがう名前で作る（タブを開き直したとき、前に見ていたページをブラウザが枠に戻さないように）
+var f=document.createElement('iframe');
+f.id='app';f.name='app'+Date.now();f.title='道場生ポータル';f.allow='clipboard-write';
 f.addEventListener('load',function(){document.getElementById('ld').style.display='none';});
 f.src=APP+location.search;
+document.body.appendChild(f);
+// ?p=news などは開いたときの1回だけ使い、アドレスから外す（次に同じタブを開いたときはトップから始まるように）
+if(location.search){try{history.replaceState(null,'',location.pathname);}catch(e){}}
 </script>
 </body>
 </html>
