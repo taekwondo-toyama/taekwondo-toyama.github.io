@@ -35,6 +35,9 @@ function load(){try{var a=JSON.parse(localStorage.getItem(SK)||'[]');return Arra
 function save(a){try{localStorage.setItem(SK,JSON.stringify(a));}catch(e){}}
 function put(k,n,ty){var a=load(),f=null;a.forEach(function(x){if(x.k===k)f=x;});if(!f){f={k:k};a.push(f);}if(n)f.n=String(n).slice(0,60);if(ty)f.ty=ty;f.t=Date.now();save(a);return a;}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+// 家族の「切り替え」：2人分以上あるときだけ出す。中の画面で「とじる」などと重なるとき（hid）は隠す
+var hid=false;
+function sw(){document.getElementById('sw').style.display=list.length>1&&!hid?'block':'none';}
 var q=new URLSearchParams(location.search), k=q.get('k'), list=load();
 if(k&&KEY.test(k)){
   list=put(k);
@@ -45,12 +48,13 @@ if(k&&KEY.test(k)){
     if(!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname))return;
     var d=e.data||{};if(d.k!==k)return;
     // 使えない鍵は、この端末から消す（次に開いたとき、行き止まりにならないように）
-    if(d.t==='tkd-my-bad'){list=load().filter(function(x){return x.k!==k;});save(list);document.getElementById('sw').style.display=list.length?'block':'none';return;}
+    if(d.t==='tkd-my-bad'){list=load().filter(function(x){return x.k!==k;});save(list);hid=false;document.getElementById('sw').style.display=list.length?'block':'none';return;}
+    if(d.t==='tkd-my-sw'){hid=!!d.h;sw();return;}
     if(d.t!=='tkd-my')return;
     list=put(d.k,d.n,d.ty);
-    if(list.length>1)document.getElementById('sw').style.display='block';
+    sw();
   });
-  if(list.length>1)document.getElementById('sw').style.display='block';
+  sw();
 }else{
   document.getElementById('ld').style.display='none';
   var m=document.getElementById('msg');m.style.display='flex';
