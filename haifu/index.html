@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0E2A6B">
+<title>マイページの配布｜テコンドー富山道場</title>
+<style>
+html,body{margin:0;height:100%;background:#0E2A6B;overflow:hidden;font-family:sans-serif}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:none}
+.box{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px;font-size:18px;font-weight:700;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="box" id="ld">読み込んでいます</div>
+<iframe id="app" title="マイページの配布" allow="clipboard-write"></iframe>
+<script>
+// 指導者・部長が、担当の分のマイページを配るページの入口。?h=鍵 をそのまま渡すだけで、鍵は保存しない
+var APP='https://script.google.com/macros/s/AKfycbzmdGbssJpubpDazXBR4_8Rp3Lm1I10o40gG5P1sfXdvD9DQr1zvU7jX5APFyvME3oFxQ/exec';
+var h=new URLSearchParams(location.search).get('h')||'',ld=document.getElementById('ld'),f=document.getElementById('app');
+if(/^[0-9a-f]{32}$/.test(h)){f.addEventListener('load',function(){ld.style.display='none';f.style.display='block';});f.src=APP+'?h='+h;}
+else ld.textContent='林師範から届いたリンクから開いてください';
+</script>
+</body>
+</html>
